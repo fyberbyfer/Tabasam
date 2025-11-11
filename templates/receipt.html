@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waybill {{ parcel.receipt_no }} - Tabasamu Logistics Ltd.</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background:#f8f9fa; font-family:'Segoe UI',sans-serif; }
+        .waybill {
+            width:380px; background:#fff; margin:30px auto; padding:20px;
+            border:1px solid #ddd; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header { text-align:center; border-bottom:2px solid #000; padding-bottom:5px; margin-bottom:10px; }
+        .header h4 { margin:0; font-weight:700; }
+        .header small { font-size:0.85em; color:#555; }
+        table { width:100%; margin-bottom: 10px; }
+        th { width:40%; text-align:left; font-size:0.9em; color:#444; }
+        td { font-size:0.9em; text-align:left; }
+        .items-table { border-collapse: collapse; margin-top: 15px; }
+        .items-table th, .items-table td { border: 1px solid #ccc; padding: 5px; text-align: left; }
+        .items-table th { background-color: #f2f2f2; }
+        .footer { margin-top:15px; padding-top:10px; border-top:1px solid #ccc; text-align:center; font-size:0.85em; }
+        .print-btn { text-align:center; margin:20px auto; }
+        @media print {
+            .print-btn { display:none; }
+            body { background:#fff; }
+        }
+    </style>
+</head>
+<body>
+    <div class="waybill">
+        <div class="header">
+            <h4>🚚 TABASAMU LOGISTICS LTD.</h4>
+            <small>Parcel Waybill</small>
+        </div>
+        
+        <table>
+            <tr><th>Receipt No:</th><td><strong>{{ parcel.receipt_no }}</strong></td></tr>
+            <tr><th>Date:</th><td>{{ parcel.date.strftime('%Y-%m-%d %H:%M') if parcel.date else '' }}</td></tr>
+            <tr><th>Origin:</th><td>{{ parcel.origin }}</td></tr>
+            <tr><th>Destination:</th><td>{{ parcel.destination }}</td></tr>
+            <tr><th>Sender:</th><td>{{ parcel.sender_name }}</td></tr>
+            <tr><th>Phone:</th><td>{{ parcel.sender_phone }}</td></tr>
+            <tr><th>Recipient:</th><td>{{ parcel.recipient_name }}</td></tr>
+            <tr><th>Phone:</th><td>{{ parcel.recipient_phone }}</td></tr>
+        </table>
+        
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Qty</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in parcel.items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ "%.2f"|format(item.value) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <table>
+            <tr><th>Total Cost:</th><td><strong>Ksh {{ "%.2f"|format(parcel.cost) }}</strong></td></tr>
+            <tr><th>Payment:</th><td>{{ parcel.payment }}</td></tr>
+        </table>
+        
+        <div class="footer">
+            <small>Thank you for choosing Tabasamu Logistics!</small>
+        </div>
+    </div>
+    
+    <div class="print-btn">
+        <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

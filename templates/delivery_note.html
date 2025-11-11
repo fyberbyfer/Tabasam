@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delivery Note</title>
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+        }
+        .header p {
+            margin: 0;
+            font-size: 14px;
+        }
+        .content {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Tabasamu Logistics Ltd.</h1>
+        <p>Delivery Note</p>
+        <p>Date: {{ date }}</p>
+    </div>
+
+    <div class="content">
+        <table>
+            <thead>
+                <tr>
+                    <th>Receipt No</th>
+                    <th>Date</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Sender</th>
+                    <th>Recipient</th>
+                    <th>Cost</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in parcels %}
+                <tr>
+                    <td>{{ p.receipt_no }}</td>
+                    <td>{{ p.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ p.origin }}</td>
+                    <td>{{ p.destination }}</td>
+                    <td>{{ p.sender_name }}</td>
+                    <td>{{ p.recipient_name }}</td>
+                    <td>{{ p.cost }}</td>
+                    <td>{{ p.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

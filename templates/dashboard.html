@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Tabasamu Logistics Ltd.{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <h3 class="mb-2 mb-md-0">📦 Dashboard</h3>
+    <div>
+        <span class="me-md-3 text-secondary">{{ user }} ({{ role }} @ {{ office }})</span>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+    <a href="{{ url_for('new_parcel') }}" class="btn btn-success">+ New Parcel</a>
+    <form method="GET" action="{{ url_for('dashboard') }}" class="d-flex">
+        <input type="search" name="search" class="form-control me-2" placeholder="Search..." value="{{ search_query }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Receipt</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Sender</th>
+                        <th>Recipient</th>
+                        <th>Cost (Ksh)</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in parcels %}
+                    <tr>
+                        <td>{{ p.receipt_no }}</td>
+                        <td>{{ p.origin }}</td>
+                        <td>{{ p.destination }}</td>
+                        <td>{{ p.sender_name }}</td>
+                        <td>{{ p.recipient_name }}</td>
+                        <td>{{ p.cost }}</td>
+                        <td>{{ p.date.strftime('%Y-%m-%d %H:%M') if p.date else '' }}</td>
+                        <td>
+                            <a href="{{ url_for('receipt', receipt_no=p.receipt_no) }}" class="btn btn-sm btn-info">View</a>
+                            {% if role == 'admin' %}
+                            <a href="{{ url_for('edit_parcel', parcel_id=p.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_parcel', parcel_id=p.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this parcel?');">Delete</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

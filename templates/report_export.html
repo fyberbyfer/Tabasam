@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report</title>
+    <style>
+        body { font-family: sans-serif; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background-color: #f2f2f2; }
+        h1 { text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Tabasamu Logistics - Report</h1>
+    <p>
+        <strong>Filters:</strong>
+        {% if filters.start_date %}Start Date: {{ filters.start_date }} | {% endif %}
+        {% if filters.end_date %}End Date: {{ filters.end_date }} | {% endif %}
+        {% if filters.from_office %}From: {{ filters.from_office }} | {% endif %}
+        {% if filters.to_office %}To: {{ filters.to_office }} | {% endif %}
+        {% if filters.payment_method %}Payment: {{ filters.payment_method }} | {% endif %}
+        {% if filters.user %}User: {{ filters.user }}{% endif %}
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Receipt</th>
+                <th>Date</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Cost (Ksh)</th>
+                <th>Payment</th>
+                <th>User</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in parcels %}
+            <tr>
+                <td>{{ p.receipt_no }}</td>
+                <td>{{ p.date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ p.origin }}</td>
+                <td>{{ p.destination }}</td>
+                <td>{{ "%.2f"|format(p.cost) }}</td>
+                <td>{{ p.payment }}</td>
+                <td>{{ p.created_by.username }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

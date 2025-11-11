@@ -1,6 +1,9 @@
-# Dev environment
-pip
-autopep8
-
-# App
-flask
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+Flask-Bootstrap
+pyngrok
+WeasyPrint
+pandas
+openpyxl

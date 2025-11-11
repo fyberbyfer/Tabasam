@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Track Parcel - Tabasamu Logistics Ltd.{% endblock %}
+
+{% block content %}
+<div class="card shadow p-4">
+    <h4 class="mb-3">🔍 Track Parcel</h4>
+    
+    <form method="POST" class="mb-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <input name="receipt_no" class="form-control" placeholder="Enter Receipt Number (e.g., TAB12345)" required>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100">Track</button>
+            </div>
+        </div>
+    </form>
+    
+    {% if message %}
+    <div class="alert alert-warning">{{ message }}</div>
+    {% endif %}
+    
+    {% if parcel %}
+    <div class="card border-primary">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📦 Parcel Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Receipt No:</strong> {{ parcel.receipt_no }}</p>
+                    <p><strong>Date:</strong> {{ parcel.date.strftime('%Y-%m-%d %H:%M') if parcel.date else '' }}</p>
+                    <p><strong>Origin:</strong> {{ parcel.origin }}</p>
+                    <p><strong>Destination:</strong> {{ parcel.destination }}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-info">{{ parcel.status }}</span></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Sender:</strong> {{ parcel.sender_name }}</p>
+                    <p><strong>Phone:</strong> {{ parcel.sender_phone }}</p>
+                    <p><strong>Recipient:</strong> {{ parcel.recipient_name }}</p>
+                    <p><strong>Phone:</strong> {{ parcel.recipient_phone }}</p>
+                    <p><strong>Item:</strong> {{ parcel.item_name }} (x{{ parcel.quantity }})</p>
+                    <p><strong>Cost:</strong> Ksh {{ parcel.cost }}</p>
+                    <p><strong>Payment:</strong> {{ parcel.payment }}</p>
+                </div>
+            </div>
+            <a href="{{ url_for('receipt', receipt_no=parcel.receipt_no) }}" class="btn btn-primary mt-3">View Receipt</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

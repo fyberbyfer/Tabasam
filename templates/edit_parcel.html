@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Parcel - Tabasamu Logistics Ltd.{% endblock %}
+
+{% block content %}
+<div class="card shadow p-4">
+    <h4 class="mb-3">📝 Edit Parcel ({{ parcel.receipt_no }})</h4>
+    
+    <form method="POST" action="{{ url_for('edit_parcel', parcel_id=parcel.id) }}" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="col-md-6">
+            <label class="form-label">Origin</label>
+            <select name="origin_office" class="form-select" required>
+                {% for o in offices %}
+                <option {% if o == parcel.origin %}selected{% endif %}>{{ o }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Destination</label>
+            <select name="destination_office" class="form-select" required>
+                {% for o in offices %}
+                <option {% if o == parcel.destination %}selected{% endif %}>{{ o }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Sender Name</label>
+            <input name="sender_name" class="form-control" value="{{ parcel.sender_name }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Sender Phone</label>
+            <input name="sender_phone" class="form-control" value="{{ parcel.sender_phone }}" required>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Recipient Name</label>
+            <input name="recipient_name" class="form-control" value="{{ parcel.recipient_name }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Recipient Phone</label>
+            <input name="recipient_phone" class="form-control" value="{{ parcel.recipient_phone }}" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Payment Method</label>
+            <select name="payment_method" class="form-select">
+                {% for pm in payment_methods %}
+                <option {% if pm == parcel.payment %}selected{% endif %}>{{ pm }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <hr class="my-3">
+        
+        <h5>Items</h5>
+        <div id="items-container">
+            {% for item in parcel.items %}
+            <div class="row item-row g-3 mb-2">
+                <div class="col-md-5">
+                    <label class="form-label">Item Name</label>
+                    <input name="item_name" class="form-control" value="{{ item.name }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" name="quantity" class="form-control quantity" value="{{ item.quantity }}" min="1" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Value (Ksh)</label>
+                    <input type="number" step="0.01" name="value" class="form-control value" value="{{ item.value }}" min="0" required>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-item-btn">X</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-12">
+            <button type="button" id="add-item-btn" class="btn btn-secondary">Add Another Item</button>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="col-12 text-end mt-3">
+            <h4>Total Cost: Ksh <span id="total-amount">{{ "%.2f"|format(parcel.cost) }}</span></h4>
+            <button class="btn btn-primary">Update Parcel</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const itemsContainer = document.getElementById('items-container');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const totalAmountSpan = document.getElementById('total-amount');
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+            const value = parseFloat(row.querySelector('.value').value) || 0;
+            total += quantity * value;
+        });
+        totalAmountSpan.textContent = total.toFixed(2);
+    }
+
+    function toggleRemoveButtons() {
+        const removeButtons = document.querySelectorAll('.remove-item-btn');
+        if (removeButtons.length > 1) {
+            removeButtons.forEach(btn => btn.style.display = 'inline-block');
+        } else {
+            removeButtons.forEach(btn => btn.style.display = 'none');
+        }
+    }
+
+    itemsContainer.addEventListener('input', function(e) {
+        if (e.target.classList.contains('quantity') || e.target.classList.contains('value')) {
+            updateTotal();
+        }
+    });
+
+    itemsContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-item-btn')) {
+            e.target.closest('.item-row').remove();
+            updateTotal();
+            toggleRemoveButtons();
+        }
+    });
+
+    addItemBtn.addEventListener('click', function () {
+        const newItemRow = document.createElement('div');
+        newItemRow.classList.add('row', 'item-row', 'g-3', 'mb-2');
+        newItemRow.innerHTML = `
+            <div class="col-md-5">
+                <label class="form-label">Item Name</label>
+                <input name="item_name" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" class="form-control quantity" value="1" min="1" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Value (Ksh)</label>
+                <input type="number" step="0.01" name="value" class="form-control value" min="0" required>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-danger btn-sm remove-item-btn">X</button>
+            </div>
+        `;
+        itemsContainer.appendChild(newItemRow);
+        toggleRemoveButtons();
+        updateTotal();
+    });
+
+    // Initial setup
+    updateTotal();
+    toggleRemoveButtons();
+});
+</script>
+{% endblock %}

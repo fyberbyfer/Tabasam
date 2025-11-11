@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User - Tabasamu Logistics Ltd.{% endblock %}
+
+{% block content %}
+<div class="card shadow p-4">
+    <h4 class="mb-3">✏️ Edit User - {{ user.username }}</h4>
+    
+    <form method="POST" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="col-md-6">
+            <label class="form-label">Username</label>
+            <input name="username" class="form-control" value="{{ user.username }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Password (leave blank to keep current)</label>
+            <input type="password" name="password" class="form-control" placeholder="Enter new password or leave blank">
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Office</label>
+            <select name="office" class="form-select" required>
+                {% for o in offices %}
+                <option {% if o == user.office %}selected{% endif %}>{{ o }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select" required>
+                {% for r in roles %}
+                <option {% if r == user.role %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="col-12 text-end mt-3">
+            <button class="btn btn-primary">Update User</button>
+            <a href="{{ url_for('manage_users') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
