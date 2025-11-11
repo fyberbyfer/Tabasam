@@ -1,0 +1,43 @@
+modules = ["web", "nix", "bash", "python-3.11"]
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+packages = ["fontconfig", "ghostscript", "glib", "glibcLocales", "harfbuzz", "pango"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "web"
+
+[[workflows.workflow]]
+name = "web"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python app.py"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 42423
+externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["python", "app.py"]

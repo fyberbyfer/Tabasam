@@ -1,4 +1,3 @@
-The `command` attribute specifies the command that Firebase Studio will run to start your application's web server. The `manager = "web";` line indicates that this is a web preview.
 import os
 from datetime import timedelta
 

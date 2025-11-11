@@ -8,11 +8,9 @@ import random
 import secrets
 from datetime import datetime, timedelta
 from sqlalchemy import or_
-from pyngrok import ngrok
 import pandas as pd
 from weasyprint import HTML
 import io
-import atexit
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -615,27 +613,7 @@ def export_outgoing():
         flash('Invalid export format.', 'danger')
         return redirect(url_for('outgoing'))
 
-def shutdown_ngrok():
-    print("Shutting down ngrok tunnels.")
-    for tunnel in ngrok.get_tunnels():
-        ngrok.disconnect(tunnel.public_url)
-
 if __name__ == '__main__':
     init_database()
-    
-    # Register the shutdown function
-    atexit.register(shutdown_ngrok)
-
-    try:
-        # Disconnect any existing tunnels
-        for tunnel in ngrok.get_tunnels():
-            ngrok.disconnect(tunnel.public_url)
-    except Exception as e:
-        print(f"No existing ngrok tunnels to disconnect: {e}")
-
-    # Start a new tunnel
-    public_url = ngrok.connect(5012)
-    print("🌍 Public URL:", public_url)
-    
     print("🔥 Tabasamu Logistics Flask running...")
-    app.run(port=5012)
+    app.run(host='0.0.0.0', port=5000, debug=True)
